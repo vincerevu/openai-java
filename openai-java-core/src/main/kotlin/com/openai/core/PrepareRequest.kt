@@ -5,9 +5,9 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -32,13 +32,32 @@ internal fun HttpRequest.prepareAsync(
     // future.
     CompletableFuture.completedFuture(prepare(clientOptions, params))
 
+// Dummy method to cache when the `model` method doesn't exist
+private val absentMethod: Method = Any::class.java.getMethod("hashCode")
+
+private val modelMethodCache =
+    object : ClassValue<Method>() {
+        override fun computeValue(type: Class<*>): Method {
+            return try {
+                type.getMethod("model")
+            } catch (_: Exception) {
+                absentMethod
+            }
+        }
+    }
+
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
     val modelName =
         try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
+            val method = modelMethodCache.get(this.javaClass)
+            if (method !== absentMethod) {
+                method.invoke(this)
+            } else {
+                null
+            }
         } catch (_: Exception) {
-            // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
+            // Use `null` if `model()` is `private`, or other similar issues that
             // prevent it from being called successfully.
             null
         }
