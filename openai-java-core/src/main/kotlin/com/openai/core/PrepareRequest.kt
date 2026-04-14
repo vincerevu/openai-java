@@ -5,9 +5,25 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+
+// ⚡ Bolt Performance Optimization:
+// Cache the `model()` method lookup using `ClassValue` to avoid the severe performance
+// overhead and GC pressure associated with repeated Kotlin reflection
+// (`this::class.declaredFunctions`)
+// on high-frequency request paths. `ClassValue` avoids memory leaks by binding to the ClassLoader.
+private val modelMethodCache =
+    object : ClassValue<Optional<Method>>() {
+        override fun computeValue(type: Class<*>): Optional<Method> {
+            return try {
+                Optional.of(type.getMethod("model"))
+            } catch (e: NoSuchMethodException) {
+                Optional.empty()
+            }
+        }
+    }
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -34,9 +50,12 @@ internal fun HttpRequest.prepareAsync(
 
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
+    val methodOpt = modelMethodCache.get(this.javaClass)
+    if (!methodOpt.isPresent) return null
+
     val modelName =
         try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
+            methodOpt.get().invoke(this)
         } catch (_: Exception) {
             // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
             // prevent it from being called successfully.
