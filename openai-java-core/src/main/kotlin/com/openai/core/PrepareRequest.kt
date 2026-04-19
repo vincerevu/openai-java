@@ -5,9 +5,17 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Cache for storing the `model()` method lookup for different `Params` classes. Using Java
+ * reflection instead of Kotlin reflection avoids significant performance overhead and GC pressure
+ * in hot paths. ConcurrentHashMap provides thread-safe caching.
+ */
+private val modelMethodCache = ConcurrentHashMap<Class<*>, Optional<Method>>()
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -36,7 +44,21 @@ internal fun HttpRequest.prepareAsync(
 internal fun Params.modelNameOrNull(): String? {
     val modelName =
         try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
+            val clazz = this::class.java
+            val methodOpt =
+                modelMethodCache.computeIfAbsent(clazz) { c ->
+                    try {
+                        Optional.of(c.getMethod("model"))
+                    } catch (e: NoSuchMethodException) {
+                        Optional.empty()
+                    }
+                }
+
+            if (methodOpt.isPresent) {
+                methodOpt.get().invoke(this)
+            } else {
+                null
+            }
         } catch (_: Exception) {
             // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
             // prevent it from being called successfully.
