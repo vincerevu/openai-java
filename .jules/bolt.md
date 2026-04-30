@@ -1,0 +1,3 @@
+## 2024-04-30 - Kotlin Reflection Overhead in Request Preparation
+**Learning:** Kotlin reflection (`this::class.declaredFunctions`) used in `modelNameOrNull()` introduces significant performance overhead and garbage collection pressure, especially when evaluated per request in hot paths.
+**Action:** Replace Kotlin reflection with standard Java reflection (`java.lang.reflect.Method`) and cache the resolved methods in a `ConcurrentHashMap` (using `Optional` to handle absent methods) to prevent expensive lookups per request. Make sure to check `Modifier.isPublic(method.modifiers)` before using it, and avoid `ClassValue` to maintain Android API < 34 compatibility.
