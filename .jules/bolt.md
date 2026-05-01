@@ -1,0 +1,3 @@
+## 2024-05-01 - Optimizing Request Preparation Reflection Overhead
+**Learning:** In highly trafficked paths like `Params.modelNameOrNull()`, using Kotlin reflection (`this::class.declaredFunctions`) adds significant performance overhead and GC pressure. Standard Java reflection (`getDeclaredMethod`) is much faster.
+**Action:** Always prefer standard Java reflection with caching via `ConcurrentHashMap<Class<*>, Optional<Method>>` over Kotlin reflection in hot paths, and remember to explicitly check `java.lang.reflect.Modifier.isPublic()` rather than setting `isAccessible = true` to respect visibility constraints and prevent test failures.
