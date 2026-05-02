@@ -1,0 +1,3 @@
+## 2024-05-02 - Kotlin Reflection Performance
+**Learning:** Kotlin reflection (`this::class.declaredFunctions`) introduces significant performance overhead and GC pressure, especially on hot paths like request preparation where `model()` is called dynamically on params.
+**Action:** Replace Kotlin reflection with standard Java reflection (`java.lang.reflect.Method`) combined with caching (`ConcurrentHashMap<Class<*>, Optional<Method>>`). Always check method visibility (`Modifier.isPublic(method.modifiers)`) when invoking standard Java methods dynamically to maintain Kotlin's strict visibility boundaries.
