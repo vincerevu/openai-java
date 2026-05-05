@@ -5,9 +5,14 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
+
+// Cache for model() methods to avoid reflection overhead on every request
+private val modelMethodCache = ConcurrentHashMap<Class<*>, Optional<Method>>()
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -34,12 +39,30 @@ internal fun HttpRequest.prepareAsync(
 
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
+    val clazz = this::class.java
+    val methodOpt =
+        modelMethodCache.computeIfAbsent(clazz) { k ->
+            try {
+                // We use standard Java reflection to avoid the significant overhead and GC pressure
+                // of Kotlin reflection (this::class.declaredFunctions).
+                val method = k.getDeclaredMethod("model")
+                if (Modifier.isPublic(method.modifiers)) {
+                    Optional.of(method)
+                } else {
+                    Optional.empty()
+                }
+            } catch (_: Exception) {
+                // Use Optional.empty() if `model()` takes parameters, is `private`, or other
+                // similar issues that
+                // prevent it from being called successfully.
+                Optional.empty()
+            }
+        }
+
     val modelName =
         try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
+            methodOpt.orElse(null)?.invoke(this)
         } catch (_: Exception) {
-            // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
-            // prevent it from being called successfully.
             null
         }
 
