@@ -1,0 +1,3 @@
+## 2024-05-24 - Kotlin Reflection Overhead in Hot Paths
+**Learning:** Using Kotlin reflection (`this::class.declaredFunctions`) inside high-frequency, hot-path methods (like processing every single HTTP request) introduces substantial performance overhead and unnecessary GC pressure due to garbage generation on each call.
+**Action:** Replace Kotlin reflection with standard Java reflection (`java.lang.reflect.Method`) combined with a `ConcurrentHashMap` cache to resolve and cache method lookups safely and efficiently. Use `java.util.Optional` within the cache (as `ClassValue` isn't available pre-API 34 on Android) to properly represent absent methods and handle nulls safely.
