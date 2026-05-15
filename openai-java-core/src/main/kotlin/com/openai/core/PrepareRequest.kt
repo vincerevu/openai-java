@@ -5,9 +5,11 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -32,15 +34,43 @@ internal fun HttpRequest.prepareAsync(
     // future.
     CompletableFuture.completedFuture(prepare(clientOptions, params))
 
+// Cache for resolved 'model' methods to avoid repeated reflection lookups.
+// ConcurrentHashMap is used instead of ClassValue for Android API < 34 compatibility.
+private val modelMethodCache = ConcurrentHashMap<Class<*>, Optional<Method>>()
+
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
+    val clazz = this.javaClass
+
+    // Performance Optimization: Replaced Kotlin reflection (this::class.declaredFunctions)
+    // with standard Java reflection and caching to significantly reduce GC pressure and
+    // improve performance on hot paths.
+    val methodOpt =
+        modelMethodCache.computeIfAbsent(clazz) { c ->
+            try {
+                val method = c.getDeclaredMethod("model")
+                // Ensure the method is public before invoking it, avoiding bypass of strict
+                // visibility rules
+                if (Modifier.isPublic(method.modifiers)) {
+                    Optional.of(method)
+                } else {
+                    Optional.empty()
+                }
+            } catch (e: NoSuchMethodException) {
+                Optional.empty()
+            }
+        }
+
     val modelName =
-        try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
-        } catch (_: Exception) {
-            // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
-            // prevent it from being called successfully.
-            null
+        methodOpt.orElse(null)?.let { method ->
+            try {
+                method.invoke(this)
+            } catch (_: Exception) {
+                // Use `null` if `model()` takes parameters, is `private`, or other similar issues
+                // that
+                // prevent it from being called successfully.
+                null
+            }
         }
 
     return when (modelName) {
