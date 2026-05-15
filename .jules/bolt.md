@@ -1,0 +1,3 @@
+## 2024-05-15 - Optimize Kotlin Reflection in Params.modelNameOrNull
+**Learning:** The method `Params.modelNameOrNull` uses Kotlin reflection `this::class.declaredFunctions` to find the `model` method. This introduces significant performance overhead and GC pressure.
+**Action:** Replace Kotlin reflection with standard Java reflection (`java.lang.reflect.Method`) combined with caching using `ConcurrentHashMap`. Use `java.lang.reflect.Modifier.isPublic(method.modifiers)` to explicitly check method visibility before invoking, to handle cases correctly without using `isAccessible = true` which bypasses strict visibility rules.
