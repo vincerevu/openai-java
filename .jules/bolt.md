@@ -1,0 +1,3 @@
+## 2024-05-24 - Kotlin reflection in hot paths
+**Learning:** `this::class.declaredFunctions` introduces significant performance overhead and GC pressure in hot paths, such as HTTP request preparation.
+**Action:** Use standard Java reflection (`java.lang.reflect`) combined with a `ConcurrentHashMap` cache. Ensure to use `java.lang.reflect.Modifier.isPublic(method.modifiers)` to check visibility instead of `isAccessible = true`, because Kotlin's strict visibility rules might be violated, causing tests that expect exceptions on private methods to fail. `ClassValue` cannot be used since it's not available on Android prior to API 34.
