@@ -5,9 +5,15 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
+
+// Cache the resolved method (or lack thereof) to avoid expensive reflection lookups
+// on every request. This is particularly important for high-frequency code paths.
+private val modelMethodCache = ConcurrentHashMap<Class<*>, Optional<Method>>()
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -36,10 +42,25 @@ internal fun HttpRequest.prepareAsync(
 internal fun Params.modelNameOrNull(): String? {
     val modelName =
         try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
+            val methodOpt =
+                modelMethodCache.computeIfAbsent(this.javaClass) { clazz ->
+                    try {
+                        val method = clazz.getDeclaredMethod("model")
+                        if (Modifier.isPublic(method.modifiers)) {
+                            // Ensure we can invoke it even if the class is not public
+                            method.isAccessible = true
+                            Optional.of(method)
+                        } else {
+                            Optional.empty()
+                        }
+                    } catch (_: NoSuchMethodException) {
+                        Optional.empty()
+                    }
+                }
+            methodOpt.orElse(null)?.invoke(this)
         } catch (_: Exception) {
             // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
-            // prevent it from being called successfully.
+            // prevent it from being called successfully (e.g. InaccessibleObjectException).
             null
         }
 
