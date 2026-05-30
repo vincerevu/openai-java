@@ -1,0 +1,3 @@
+## 2026-05-30 - Replace Kotlin reflection with Java reflection for request preparation
+**Learning:** Kotlin reflection (`this::class.declaredFunctions`) introduces significant performance overhead and GC pressure in hot paths. The `modelNameOrNull()` function is called for every request, making it a critical bottleneck.
+**Action:** Prefer standard Java reflection (`java.lang.reflect`) combined with caching for repeated method lookups. Use `ConcurrentHashMap` with `java.util.Optional` to cache missing methods safely. Avoid `ClassValue` if compatibility with older Android versions (API < 34) is required.
