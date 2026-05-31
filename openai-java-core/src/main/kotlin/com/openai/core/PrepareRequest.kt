@@ -5,9 +5,16 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
+
+// Cache to store the `model()` method for each class to avoid reflection overhead.
+// Using ConcurrentHashMap and Optional to handle thread-safety and absent methods.
+// Using java.lang.reflect instead of kotlin.reflect for better performance and less GC pressure.
+private val modelMethodCache = ConcurrentHashMap<Class<*>, Optional<Method>>()
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -34,12 +41,31 @@ internal fun HttpRequest.prepareAsync(
 
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
+    val clazz = this.javaClass
+    val methodOpt =
+        modelMethodCache.getOrPut(clazz) {
+            try {
+                val method = clazz.getDeclaredMethod("model")
+                if (Modifier.isPublic(method.modifiers)) {
+                    Optional.of(method)
+                } else {
+                    Optional.empty()
+                }
+            } catch (_: NoSuchMethodException) {
+                Optional.empty()
+            }
+        }
+
     val modelName =
-        try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
-        } catch (_: Exception) {
-            // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
-            // prevent it from being called successfully.
+        if (methodOpt.isPresent) {
+            try {
+                methodOpt.get().invoke(this)
+            } catch (_: Exception) {
+                // Use `null` if `model()` takes parameters, or other similar issues that
+                // prevent it from being called successfully.
+                null
+            }
+        } else {
             null
         }
 
