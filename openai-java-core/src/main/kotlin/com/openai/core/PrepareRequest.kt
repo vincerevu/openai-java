@@ -5,9 +5,14 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
+
+// Cache to store the `model()` method for each Params class to avoid repeated reflection overhead
+private val modelMethodCache = ConcurrentHashMap<Class<*>, Optional<Method>>()
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -34,14 +39,35 @@ internal fun HttpRequest.prepareAsync(
 
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
-    val modelName =
-        try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
-        } catch (_: Exception) {
-            // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
-            // prevent it from being called successfully.
-            null
+    // Optimization: Kotlin reflection (`::class.declaredFunctions`) introduces significant
+    // performance overhead and GC pressure. We use standard Java reflection with a
+    // ConcurrentHashMap cache instead to make model name lookup much faster.
+    val clazz = this.javaClass
+    val methodOpt =
+        modelMethodCache.computeIfAbsent(clazz) { c ->
+            try {
+                val m = c.getDeclaredMethod("model")
+                if (Modifier.isPublic(m.modifiers) && m.parameterCount == 0) {
+                    Optional.of(m)
+                } else {
+                    Optional.empty()
+                }
+            } catch (_: NoSuchMethodException) {
+                Optional.empty()
+            }
         }
+
+    val modelName =
+        methodOpt
+            .map { m ->
+                try {
+                    m.invoke(this)
+                } catch (_: Exception) {
+                    // Return null if invocation fails
+                    null
+                }
+            }
+            .orElse(null)
 
     return when (modelName) {
         is Optional<*> -> modelName.orElse(null)?.toString()
