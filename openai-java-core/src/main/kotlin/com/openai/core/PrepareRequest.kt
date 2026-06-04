@@ -5,9 +5,15 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
+
+// Cache Java reflection lookups for the model name to avoid expensive Kotlin reflection on every
+// request.
+private val modelMethodCache = ConcurrentHashMap<Class<out Params>, Optional<Method>>()
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -36,7 +42,23 @@ internal fun HttpRequest.prepareAsync(
 internal fun Params.modelNameOrNull(): String? {
     val modelName =
         try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
+            val methodOpt =
+                modelMethodCache.getOrPut(this::class.java) {
+                    val method =
+                        try {
+                            this::class.java.getDeclaredMethod("model")
+                        } catch (e: NoSuchMethodException) {
+                            null
+                        }
+                    Optional.ofNullable(method)
+                }
+
+            val method = methodOpt.orElse(null)
+            if (method != null && Modifier.isPublic(method.modifiers)) {
+                method.invoke(this)
+            } else {
+                null
+            }
         } catch (_: Exception) {
             // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
             // prevent it from being called successfully.

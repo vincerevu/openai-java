@@ -1,0 +1,3 @@
+## 2026-06-04 - Cache Java Reflection to avoid Kotlin Reflection Overhead
+**Learning:** Kotlin reflection (`this::class.declaredFunctions`) introduces significant overhead and GC pressure when called on hot paths (e.g., during HTTP request preparation). `ClassValue` is optimal for caching but unavailable on Android before API 34.
+**Action:** Use standard Java reflection (`java.lang.reflect`) cached with a `ConcurrentHashMap<Class<?>, Optional<Method>>` to safely handle class introspection while maintaining Android compatibility.
