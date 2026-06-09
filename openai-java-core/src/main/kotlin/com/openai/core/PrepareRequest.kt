@@ -5,9 +5,15 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
+
+// Cache the model() method reflection lookup to avoid high overhead from Kotlin reflection.
+// We use ConcurrentHashMap + Optional because ClassValue isn't available on older Android APIs.
+private val modelMethodCache = ConcurrentHashMap<Class<*>, Optional<Method>>()
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -34,12 +40,31 @@ internal fun HttpRequest.prepareAsync(
 
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
+    val clazz = this.javaClass
+    val methodOpt =
+        modelMethodCache.computeIfAbsent(clazz) { c ->
+            try {
+                val method = c.getDeclaredMethod("model")
+                if (Modifier.isPublic(method.modifiers)) {
+                    Optional.of(method)
+                } else {
+                    Optional.empty()
+                }
+            } catch (_: NoSuchMethodException) {
+                Optional.empty()
+            }
+        }
+
     val modelName =
-        try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
-        } catch (_: Exception) {
-            // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
-            // prevent it from being called successfully.
+        if (methodOpt.isPresent) {
+            try {
+                methodOpt.get().invoke(this)
+            } catch (_: Exception) {
+                // Use `null` if `model()` takes parameters, or other similar issues that
+                // prevent it from being called successfully.
+                null
+            }
+        } else {
             null
         }
 
