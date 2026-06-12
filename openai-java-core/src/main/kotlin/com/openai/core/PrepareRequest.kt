@@ -5,9 +5,11 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -32,11 +34,34 @@ internal fun HttpRequest.prepareAsync(
     // future.
     CompletableFuture.completedFuture(prepare(clientOptions, params))
 
+/**
+ * Cache for method resolution to avoid expensive reflection on hot paths. We use `Optional` to
+ * explicitly cache missing methods and `ConcurrentHashMap` to ensure thread safety without
+ * `ClassValue` (which is unavailable on Android prior to API 34).
+ */
+private val modelMethodCache = ConcurrentHashMap<Class<*>, Optional<Method>>()
+
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
+    val methodOpt =
+        modelMethodCache.computeIfAbsent(this.javaClass) { clazz ->
+            try {
+                // Avoid Kotlin reflection (this::class.declaredFunctions) as it has
+                // significant overhead and GC pressure.
+                val method = clazz.getDeclaredMethod("model")
+                if (Modifier.isPublic(method.modifiers)) {
+                    Optional.of(method)
+                } else {
+                    Optional.empty()
+                }
+            } catch (_: NoSuchMethodException) {
+                Optional.empty()
+            }
+        }
+
     val modelName =
         try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
+            methodOpt.orElse(null)?.invoke(this)
         } catch (_: Exception) {
             // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
             // prevent it from being called successfully.
