@@ -1,0 +1,3 @@
+## 2024-05-20 - Optimize Kotlin Reflection in Params.modelNameOrNull
+**Learning:** Kotlin reflection (`::class.declaredFunctions`) introduces significant performance overhead and GC pressure in hot paths.
+**Action:** Prefer standard Java reflection (`java.lang.reflect`) combined with caching. Use `ConcurrentHashMap` (with `java.util.Optional` to safely handle null/missing methods) instead of `ClassValue` for caching, as `ClassValue` is not available on Android prior to API 34. Always check method visibility explicitly (e.g., `Modifier.isPublic(method.modifiers)`) to avoid bypassing visibility rules.
