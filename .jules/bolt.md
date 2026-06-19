@@ -1,0 +1,3 @@
+## 2026-06-19 - [Performance] Avoid Kotlin Reflection in Hot Paths
+**Learning:** Kotlin reflection (`this::class.declaredFunctions`) introduces significant performance overhead and Garbage Collection pressure when used in hot paths like `Params.modelNameOrNull()`, which runs on every request preparation.
+**Action:** Replace Kotlin reflection with standard Java reflection (`java.lang.reflect.Method`) combined with a `ConcurrentHashMap` for caching. Use `java.lang.reflect.Modifier.isPublic(method.modifiers)` to enforce visibility constraints and avoid breaking tests that expect exceptions on private methods.
