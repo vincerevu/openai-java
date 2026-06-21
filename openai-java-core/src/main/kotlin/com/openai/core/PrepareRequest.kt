@@ -5,9 +5,15 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
+
+// Cache to store the `model` method lookup results by class, avoiding repetitive reflection overhead.
+// Using ConcurrentHashMap mapped to Optional<Method> properly caches the absence of the method as well.
+private val modelMethodCache = ConcurrentHashMap<Class<*>, Optional<Method>>()
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -34,14 +40,28 @@ internal fun HttpRequest.prepareAsync(
 
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
-    val modelName =
+    // Look up the "model" method from the cache or use Java reflection if not cached.
+    // Standard Java reflection and this cache eliminate the GC and performance overhead of Kotlin reflection in this hot path.
+    val methodOpt = modelMethodCache.computeIfAbsent(this::class.java) { clazz ->
         try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
+            val method = clazz.getDeclaredMethod("model")
+            if (Modifier.isPublic(method.modifiers)) {
+                Optional.of(method)
+            } else {
+                Optional.empty()
+            }
+        } catch (e: NoSuchMethodException) {
+            Optional.empty()
+        }
+    }
+
+    val modelName = methodOpt.orElse(null)?.let { method ->
+        try {
+            method.invoke(this)
         } catch (_: Exception) {
-            // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
-            // prevent it from being called successfully.
             null
         }
+    }
 
     return when (modelName) {
         is Optional<*> -> modelName.orElse(null)?.toString()
