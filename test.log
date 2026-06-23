@@ -1,0 +1,40 @@
+==> Starting mock server with URL https://storage.googleapis.com/stainless-sdk-openapi-specs/openai%2Fopenai-dd99495ad509338e6de862802839360dfe394d5cd6d6ba6d13fec8fca92328b8.yml
+npm warn exec The following package was not found and will be installed: @stdy/cli@0.20.2
+steady 0.20.2
+npm notice
+npm notice New minor version of npm available! 11.11.0 -> 11.17.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.17.0
+npm notice To update run: npm install -g npm@11.17.0
+npm notice
+Waiting for server...........
+[0;32m✔ Mock steady server is running with your OpenAPI spec[0m
+
+==> Running tests
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+Calculating task graph as no cached configuration is available for tasks: test
+projects: [openai-java-core, openai-java-proguard-test, openai-java-example, openai-java, openai-java-client-okhttp, openai-java-spring-boot-starter]
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file '/app/buildSrc/build.gradle.kts' line: 1
+
+* What went wrong:
+Plugin [id: 'com.vanniktech.maven.publish', version: '0.28.0'] was not found in any of the following sources:
+
+- Gradle Core Plugins (plugin is not in 'org.gradle' namespace)
+- Included Builds (No included builds contain this plugin)
+- Plugin Repositories (could not resolve plugin artifact 'com.vanniktech.maven.publish:com.vanniktech.maven.publish.gradle.plugin:0.28.0')
+  Searched in the following repositories:
+    Gradle Central Plugin Repository
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 11s
+Configuration cache entry stored.
+Stopped 49541.
