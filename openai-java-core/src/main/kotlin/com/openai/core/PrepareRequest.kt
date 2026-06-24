@@ -7,7 +7,10 @@ import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+
+// Cache for model methods to avoid Kotlin reflection overhead
+private val modelMethodCache =
+    java.util.concurrent.ConcurrentHashMap<Class<*>, Optional<java.lang.reflect.Method>>()
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -34,9 +37,28 @@ internal fun HttpRequest.prepareAsync(
 
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
+    val clazz = this::class.java
+    val methodOpt =
+        modelMethodCache.computeIfAbsent(clazz) { c ->
+            try {
+                val method = c.getDeclaredMethod("model")
+                if (java.lang.reflect.Modifier.isPublic(method.modifiers)) {
+                    Optional.of(method)
+                } else {
+                    Optional.empty()
+                }
+            } catch (e: NoSuchMethodException) {
+                Optional.empty()
+            }
+        }
+
+    if (!methodOpt.isPresent) {
+        return null
+    }
+
     val modelName =
         try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
+            methodOpt.get().invoke(this)
         } catch (_: Exception) {
             // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
             // prevent it from being called successfully.
