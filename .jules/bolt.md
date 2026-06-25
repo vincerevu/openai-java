@@ -1,0 +1,3 @@
+## 2026-06-25 - Caching Java Reflection for Model Name Extraction
+**Learning:** Kotlin reflection (`this::class.declaredFunctions`) used in `Params.modelNameOrNull()` introduces significant performance overhead and GC pressure when called repeatedly, especially since it's used in the hot path of preparing HTTP requests. `ClassValue` is better but not available on Android API < 34.
+**Action:** Replace Kotlin reflection with standard Java reflection (`java.lang.reflect.Method`) and cache the resolved methods using a `ConcurrentHashMap` combined with `Optional` (to handle missing methods safely). Check method visibility explicitly using `Modifier.isPublic(method.modifiers)`.
