@@ -1,0 +1,161 @@
+==> Starting mock server with URL https://storage.googleapis.com/stainless-sdk-openapi-specs/openai%2Fopenai-dd99495ad509338e6de862802839360dfe394d5cd6d6ba6d13fec8fca92328b8.yml
+npm warn exec The following package was not found and will be installed: @stdy/cli@0.20.2
+steady 0.20.2
+npm notice
+npm notice New minor version of npm available! 11.11.0 -> 11.17.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.17.0
+npm notice To update run: npm install -g npm@11.17.0
+npm notice
+Waiting for server...........
+[0;32m✔ Mock steady server is running with your OpenAPI spec[0m
+
+==> Running tests
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+Calculating task graph as no cached configuration is available for tasks: test
+projects: [openai-java-core, openai-java-proguard-test, openai-java-example, openai-java, openai-java-client-okhttp, openai-java-spring-boot-starter]
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+
+> Configure project :
+warning: Dokka Gradle plugin V1 is deprecated
+
+    Dokka Gradle plugin V1 is deprecated, and will be removed in Dokka version 2.1.0
+    Please migrate to Dokka Gradle plugin V2. This will require updating your project.
+    To learn about migrating read the migration guide https://kotl.in/dokka-gradle-migration
+
+    To start migrating to Dokka Gradle plugin V2 add
+        org.jetbrains.dokka.experimental.gradle.pluginMode=V2EnabledWithHelpers
+    into your project's `gradle.properties` file.
+
+    We would appreciate your feedback!
+     - Please report any feedback or problems https://kotl.in/dokka-issues
+     - Chat with the community visit #dokka in https://kotlinlang.slack.com/ (To sign up visit https://kotl.in/slack)
+
+
+> Task :openai-java-core:checkKotlinGradlePluginConfigurationErrors
+> Task :openai-java-client-okhttp:checkKotlinGradlePluginConfigurationErrors
+> Task :openai-java:checkKotlinGradlePluginConfigurationErrors
+> Task :openai-java-client-okhttp:processResources NO-SOURCE
+> Task :openai-java:processResources NO-SOURCE
+> Task :openai-java-client-okhttp:processTestResources NO-SOURCE
+> Task :openai-java:processTestResources NO-SOURCE
+> Task :openai-java-proguard-test:checkKotlinGradlePluginConfigurationErrors
+> Task :openai-java-spring-boot-starter:checkKotlinGradlePluginConfigurationErrors
+> Task :openai-java-proguard-test:compileKotlin NO-SOURCE
+> Task :openai-java-proguard-test:compileJava NO-SOURCE
+> Task :openai-java-proguard-test:processResources NO-SOURCE
+> Task :openai-java-proguard-test:classes UP-TO-DATE
+> Task :openai-java-proguard-test:processTestResources NO-SOURCE
+> Task :openai-java-spring-boot-starter:processResources
+> Task :openai-java-example:processResources
+> Task :openai-java-example:processTestResources NO-SOURCE
+> Task :openai-java-spring-boot-starter:processTestResources NO-SOURCE
+> Task :openai-java-core:processResources
+> Task :openai-java-core:processTestResources NO-SOURCE
+> Task :openai-java-core:compileKotlin
+> Task :openai-java-core:compileJava NO-SOURCE
+> Task :openai-java-core:classes
+> Task :openai-java-core:jar
+> Task :openai-java-client-okhttp:compileKotlin
+> Task :openai-java-client-okhttp:compileJava NO-SOURCE
+> Task :openai-java-client-okhttp:classes UP-TO-DATE
+> Task :openai-java:compileKotlin NO-SOURCE
+> Task :openai-java:compileJava NO-SOURCE
+> Task :openai-java:classes UP-TO-DATE
+> Task :openai-java-client-okhttp:jar
+> Task :openai-java:jar
+> Task :openai-java:compileTestKotlin NO-SOURCE
+> Task :openai-java:compileTestJava NO-SOURCE
+> Task :openai-java:testClasses UP-TO-DATE
+> Task :openai-java:test NO-SOURCE
+> Task :openai-java-client-okhttp:compileTestKotlin
+> Task :openai-java-client-okhttp:compileTestJava NO-SOURCE
+> Task :openai-java-client-okhttp:testClasses UP-TO-DATE
+> Task :openai-java-proguard-test:compileTestKotlin
+> Task :openai-java-proguard-test:compileTestJava NO-SOURCE
+> Task :openai-java-proguard-test:testClasses UP-TO-DATE
+> Task :openai-java-client-okhttp:test
+> Task :openai-java-example:compileJava
+> Task :openai-java-example:classes
+> Task :openai-java-example:compileTestJava NO-SOURCE
+> Task :openai-java-example:testClasses UP-TO-DATE
+> Task :openai-java-example:test NO-SOURCE
+> Task :openai-java-spring-boot-starter:compileKotlin
+> Task :openai-java-spring-boot-starter:compileJava NO-SOURCE
+> Task :openai-java-spring-boot-starter:classes
+> Task :openai-java-core:compileTestKotlin
+> Task :openai-java-spring-boot-starter:compileTestKotlin
+> Task :openai-java-spring-boot-starter:compileTestJava NO-SOURCE
+> Task :openai-java-spring-boot-starter:testClasses UP-TO-DATE
+> Task :openai-java-spring-boot-starter:test
+> Task :openai-java-proguard-test:shadowJar
+> Task :openai-java-proguard-test:proguardJar
+
+> Task :openai-java-proguard-test:testProGuard
+JAR being used: file:/app/openai-java-proguard-test/build/libs/openai-java-proguard-test-4.31.0-proguard.jar
+
+> Task :openai-java-proguard-test:r8Jar
+Info in /app/openai-java-proguard-test/build/libs/openai-java-proguard-test-4.31.0-all.jar:com/openai/core/handlers/StreamHandler$streamHandler$1.class:
+Invalid signature '(Lkotlin/jvm/functions/Function4<-Lkotlin/sequences/SequenceScope<-TT;>;-Lcom/openai/core/http/HttpResponse;-Lkotlin/sequences/Sequence<Ljava/lang/String;>;-Lkotlin/coroutines/Continuation<-Lkotlin/Unit;>;+Ljava/lang/Object;>;)V' for method void com.openai.core.handlers.StreamHandler$streamHandler$1.<init>(kotlin.jvm.functions.Function4).
+Validation error: A type variable is not in scope.
+Signature is ignored and will not be present in the output.
+Info in /app/openai-java-proguard-test/build/libs/openai-java-proguard-test-4.31.0-all.jar:kotlin/reflect/jvm/internal/impl/serialization/deserialization/descriptors/DeserializedMemberScope$OptimizedImplementation$computeDescriptors$1$1.class:
+Invalid signature 'Lkotlin/jvm/internal/Lambda;Lkotlin/jvm/functions/Function0<TM;>;' for class kotlin.reflect.jvm.internal.impl.serialization.deserialization.descriptors.DeserializedMemberScope$OptimizedImplementation$computeDescriptors$1$1.
+Validation error: A type variable is not in scope.
+Signature is ignored and will not be present in the output.
+Info in /app/openai-java-proguard-test/build/libs/openai-java-proguard-test-4.31.0-all.jar:kotlin/reflect/jvm/internal/impl/serialization/deserialization/descriptors/DeserializedMemberScope$OptimizedImplementation$computeDescriptors$1$1.class:
+Invalid signature '(Lkotlin/reflect/jvm/internal/impl/protobuf/Parser<TM;>;Ljava/io/ByteArrayInputStream;Lkotlin/reflect/jvm/internal/impl/serialization/deserialization/descriptors/DeserializedMemberScope;)V' for method void kotlin.reflect.jvm.internal.impl.serialization.deserialization.descriptors.DeserializedMemberScope$OptimizedImplementation$computeDescriptors$1$1.<init>(kotlin.reflect.jvm.internal.impl.protobuf.Parser, java.io.ByteArrayInputStream, kotlin.reflect.jvm.internal.impl.serialization.deserialization.descriptors.DeserializedMemberScope).
+Validation error: A type variable is not in scope.
+Signature is ignored and will not be present in the output.
+Info in /app/openai-java-proguard-test/build/libs/openai-java-proguard-test-4.31.0-all.jar:kotlin/reflect/jvm/internal/impl/serialization/deserialization/descriptors/DeserializedMemberScope$OptimizedImplementation$computeDescriptors$1$1.class:
+Invalid signature '()TM;' for method kotlin.reflect.jvm.internal.impl.protobuf.MessageLite kotlin.reflect.jvm.internal.impl.serialization.deserialization.descriptors.DeserializedMemberScope$OptimizedImplementation$computeDescriptors$1$1.invoke().
+Validation error: A type variable is not in scope.
+Signature is ignored and will not be present in the output.
+Info in /app/openai-java-proguard-test/build/libs/openai-java-proguard-test-4.31.0-all.jar:kotlin/reflect/jvm/internal/impl/serialization/deserialization/descriptors/DeserializedMemberScope$OptimizedImplementation$computeDescriptors$1$1.class:
+Invalid signature 'Lkotlin/reflect/jvm/internal/impl/protobuf/Parser<TM;>;' for field kotlin.reflect.jvm.internal.impl.protobuf.Parser kotlin.reflect.jvm.internal.impl.serialization.deserialization.descriptors.DeserializedMemberScope$OptimizedImplementation$computeDescriptors$1$1.$parser.
+Validation error: A type variable is not in scope.
+Signature is ignored and will not be present in the output.
+
+> Task :openai-java-proguard-test:testR8
+JAR being used: file:/app/openai-java-proguard-test/build/libs/openai-java-proguard-test-4.31.0-r8.jar
+
+> Task :openai-java-proguard-test:test SKIPPED
+> Task :openai-java-core:compileTestJava NO-SOURCE
+> Task :openai-java-core:testClasses UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :openai-java-core:test
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+1 problem was found storing the configuration cache.
+- Task `:openai-java-proguard-test:proguardJar` of type `proguard.gradle.ProGuardTask`: cannot serialize object of type 'com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar', a subtype of 'org.gradle.api.Task', as these are not supported with the configuration cache.
+  See https://docs.gradle.org/8.12/userguide/configuration_cache.html#config_cache:requirements:task_access
+
+See the complete report at file:///app/build/reports/configuration-cache/2nq6izb2xfo0lnlj109tyqcdr/8rwwvepcm3try6ek49vlniebp/configuration-cache-report.html
+
+[Incubating] Problems report is available at: file:///app/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.12/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 24m 43s
+36 actionable tasks: 27 executed, 9 up-to-date
+Configuration cache entry discarded with 1 problem.
+Stopped 39302.
