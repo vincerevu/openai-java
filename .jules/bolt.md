@@ -1,0 +1,3 @@
+## 2026-06-30 - Replace Kotlin reflection with cached Java reflection for performance
+**Learning:** Kotlin reflection (`this::class.declaredFunctions`) introduces significant performance overhead and GC pressure when called on hot paths (like building HTTP requests in `PrepareRequest.modelNameOrNull`). `ClassValue` is not available on Android prior to API 34.
+**Action:** Always prefer standard Java reflection (`java.lang.reflect`) combined with a caching mechanism like `ConcurrentHashMap` and `java.util.Optional` for safe cache misses in high-performance or hot paths, while explicitly checking method visibility.
