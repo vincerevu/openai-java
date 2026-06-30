@@ -5,9 +5,11 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -32,14 +34,44 @@ internal fun HttpRequest.prepareAsync(
     // future.
     CompletableFuture.completedFuture(prepare(clientOptions, params))
 
+/**
+ * Cache for storing the `model` method for each `Params` class to avoid expensive reflection
+ * lookups. Caches `Optional.empty()` if the method doesn't exist or isn't public, to prevent
+ * repeated lookups. Uses ConcurrentHashMap for thread-safe high-performance reads.
+ */
+private val modelMethodCache = ConcurrentHashMap<Class<*>, Optional<Method>>()
+
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
+    // PERFORMANCE OPTIMIZATION: Replacing Kotlin reflection (this::class.declaredFunctions)
+    // with cached Java reflection significantly reduces GC pressure and speeds up HTTP request
+    // preparation.
+    val clazz = this::class.java
+    val methodOpt =
+        modelMethodCache.getOrPut(clazz) {
+            try {
+                val method = clazz.getDeclaredMethod("model")
+                if (Modifier.isPublic(method.modifiers)) {
+                    Optional.of(method)
+                } else {
+                    Optional.empty()
+                }
+            } catch (_: NoSuchMethodException) {
+                Optional.empty()
+            }
+        }
+
     val modelName =
-        try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
-        } catch (_: Exception) {
-            // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
-            // prevent it from being called successfully.
+        if (methodOpt.isPresent) {
+            try {
+                methodOpt.get().invoke(this)
+            } catch (_: Exception) {
+                // Use `null` if `model()` takes parameters, is `private`, or other similar issues
+                // that
+                // prevent it from being called successfully.
+                null
+            }
+        } else {
             null
         }
 
