@@ -5,9 +5,11 @@ package com.openai.core
 import com.openai.azure.addPathSegmentsForAzure
 import com.openai.azure.replaceBearerTokenForAzure
 import com.openai.core.http.HttpRequest
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
-import kotlin.reflect.full.declaredFunctions
+import java.util.concurrent.ConcurrentHashMap
 
 @JvmSynthetic
 internal fun HttpRequest.prepare(clientOptions: ClientOptions, params: Params): HttpRequest =
@@ -32,14 +34,36 @@ internal fun HttpRequest.prepareAsync(
     // future.
     CompletableFuture.completedFuture(prepare(clientOptions, params))
 
+private val modelMethodCache = ConcurrentHashMap<Class<*>, Optional<Method>>()
+
 @JvmSynthetic
 internal fun Params.modelNameOrNull(): String? {
+    // ⚡ Bolt: Caches the `model` method using standard Java reflection to avoid the significant
+    // performance overhead and GC pressure of Kotlin reflection (`this::class.declaredFunctions`).
+    // Impact: Avoids substantial overhead on each request compared to Kotlin reflection lookup.
+    val methodOpt =
+        modelMethodCache.computeIfAbsent(this.javaClass) { clazz ->
+            try {
+                val method = clazz.getDeclaredMethod("model")
+                if (Modifier.isPublic(method.modifiers)) {
+                    Optional.of(method)
+                } else {
+                    Optional.empty()
+                }
+            } catch (e: NoSuchMethodException) {
+                Optional.empty()
+            }
+        }
+
+    if (!methodOpt.isPresent) {
+        return null
+    }
+
     val modelName =
         try {
-            this::class.declaredFunctions.find { it.name == "model" }?.call(this)
+            methodOpt.get().invoke(this)
         } catch (_: Exception) {
-            // Use `null` if `model()` takes parameters, is `private`, or other similar issues that
-            // prevent it from being called successfully.
+            // Use `null` if `model()` fails to invoke or throws an exception.
             null
         }
 
