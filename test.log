@@ -1,0 +1,69 @@
+==> Starting mock server with URL https://storage.googleapis.com/stainless-sdk-openapi-specs/openai%2Fopenai-dd99495ad509338e6de862802839360dfe394d5cd6d6ba6d13fec8fca92328b8.yml
+npm warn exec The following package was not found and will be installed: @stdy/cli@0.20.2
+steady 0.20.2
+npm notice
+npm notice New minor version of npm available! 11.11.0 -> 11.18.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.18.0
+npm notice To update run: npm install -g npm@11.18.0
+npm notice
+Waiting for server...........
+[0;32m✔ Mock steady server is running with your OpenAPI spec[0m
+
+==> Running tests
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+Calculating task graph as no cached configuration is available for tasks: test
+projects: [openai-java-core, openai-java-proguard-test, openai-java-example, openai-java, openai-java-client-okhttp, openai-java-spring-boot-starter]
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+
+> Configure project :
+warning: Dokka Gradle plugin V1 is deprecated
+
+    Dokka Gradle plugin V1 is deprecated, and will be removed in Dokka version 2.1.0
+    Please migrate to Dokka Gradle plugin V2. This will require updating your project.
+    To learn about migrating read the migration guide https://kotl.in/dokka-gradle-migration
+
+    To start migrating to Dokka Gradle plugin V2 add
+        org.jetbrains.dokka.experimental.gradle.pluginMode=V2EnabledWithHelpers
+    into your project's `gradle.properties` file.
+
+    We would appreciate your feedback!
+     - Please report any feedback or problems https://kotl.in/dokka-issues
+     - Chat with the community visit #dokka in https://kotlinlang.slack.com/ (To sign up visit https://kotl.in/slack)
+
+
+> Task :openai-java-client-okhttp:checkKotlinGradlePluginConfigurationErrors
+> Task :openai-java-core:checkKotlinGradlePluginConfigurationErrors
+> Task :openai-java:checkKotlinGradlePluginConfigurationErrors
+> Task :openai-java:processResources NO-SOURCE
+> Task :openai-java-client-okhttp:processResources NO-SOURCE
+> Task :openai-java:processTestResources NO-SOURCE
+> Task :openai-java-client-okhttp:processTestResources NO-SOURCE
+> Task :openai-java-spring-boot-starter:checkKotlinGradlePluginConfigurationErrors
+> Task :openai-java-proguard-test:checkKotlinGradlePluginConfigurationErrors
+> Task :openai-java-proguard-test:compileKotlin NO-SOURCE
+> Task :openai-java-proguard-test:compileJava NO-SOURCE
+> Task :openai-java-proguard-test:processResources NO-SOURCE
+> Task :openai-java-proguard-test:classes UP-TO-DATE
+> Task :openai-java-proguard-test:processTestResources NO-SOURCE
+> Task :openai-java-example:processResources
+> Task :openai-java-spring-boot-starter:processResources
+> Task :openai-java-spring-boot-starter:processTestResources NO-SOURCE
+> Task :openai-java-example:processTestResources NO-SOURCE
+> Task :openai-java-core:processResources
+> Task :openai-java-core:processTestResources NO-SOURCE
+> Task :openai-java-core:compileKotlin
+./scripts/test: line 64: 26002 Killed                  ./gradlew test "$@"
+Stopped 25958.
